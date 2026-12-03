@@ -9,6 +9,27 @@
     <style>
         body { font-family: 'Inter', sans-serif; background-color: #f1f5f9; }
     </style>
+    <script>
+        function filterCat(cat, btn) {
+            document.querySelectorAll('.cat-btn').forEach(b => {
+                b.className = "cat-btn px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition whitespace-nowrap";
+            });
+            btn.className = "cat-btn px-4 py-2 rounded-xl text-sm font-medium bg-blue-700 text-white shadow-sm transition whitespace-nowrap";
+            document.getElementById('searchBox').value = '';
+            document.querySelectorAll('.prod-row, .group-header').forEach(row => {
+                row.style.display = (cat === 'all' || row.getAttribute('data-cat') === cat) ? '' : 'none';
+            });
+        }
+        function searchProd() {
+            const key = document.getElementById('searchBox').value.toLowerCase().trim();
+            document.querySelectorAll('.prod-row').forEach(row => {
+                row.style.display = row.innerText.toLowerCase().includes(key) ? '' : 'none';
+            });
+            document.querySelectorAll('.group-header').forEach(h => {
+                h.style.display = key === '' ? '' : 'none';
+            });
+        }
+    </script>
 </head>
 <body class="text-slate-800 antialiased flex flex-col min-h-screen">
 
@@ -50,17 +71,17 @@
         <!-- Thanh lọc & Tìm kiếm -->
         <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 mb-5 flex flex-col lg:flex-row gap-4 justify-between items-center">
             <div class="flex items-center gap-2 overflow-x-auto w-full lg:w-auto pb-1 lg:pb-0">
-                <button onclick="filterCat('all', this)" class="cat-btn px-4 py-2 rounded-xl text-sm font-medium bg-blue-700 text-white">Tất cả sản phẩm</button>
-                <button onclick="filterCat('wifi', this)" class="cat-btn px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 text-slate-600 hover:bg-slate-200">Camera Wi-Fi</button>
-                <button onclick="filterCat('dauthu', this)" class="cat-btn px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 text-slate-600 hover:bg-slate-200">Camera Đầu Thu</button>
-                <button onclick="filterCat('phukien', this)" class="cat-btn px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 text-slate-600 hover:bg-slate-200">Phụ Kiện & Thẻ Nhớ</button>
+                <button type="button" onclick="filterCat('all', this)" class="cat-btn px-4 py-2 rounded-xl text-sm font-medium bg-blue-700 text-white shadow-sm transition whitespace-nowrap">Tất cả sản phẩm</button>
+                <button type="button" onclick="filterCat('wifi', this)" class="cat-btn px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition whitespace-nowrap">Camera Wi-Fi</button>
+                <button type="button" onclick="filterCat('dauthu', this)" class="cat-btn px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition whitespace-nowrap">Camera Đầu Thu</button>
+                <button type="button" onclick="filterCat('phukien', this)" class="cat-btn px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition whitespace-nowrap">Phụ Kiện & Thẻ Nhớ</button>
             </div>
             <div class="w-full lg:w-80">
-                <input type="text" id="searchBox" onkeyup="searchProd()" placeholder="🔍 Tìm tên camera, độ phân giải..." class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <input type="text" id="searchBox" oninput="searchProd()" placeholder="🔍 Tìm tên camera, độ phân giải..." class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
             </div>
         </div>
 
-        <!-- BẢNG BÁO GIÁ (Có kẻ vạch ngăn cách từng cột & vạch phân nhóm từng loại) -->
+        <!-- BẢNG BÁO GIÁ -->
         <div class="bg-white rounded-2xl shadow-sm border border-slate-300 overflow-hidden">
             <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse" id="priceTable">
@@ -102,35 +123,4 @@
                         <tr class="prod-row hover:bg-blue-50/40 divide-x divide-slate-200" data-cat="wifi">
                             <td class="py-3.5 px-4 text-center font-medium text-slate-500">3</td>
                             <td class="py-3.5 px-4"><img src="https://placehold.co/300x300/eff6ff/1d4ed8?text=Imou+F22P" onclick="window.open(this.src)" class="w-16 h-16 mx-auto rounded-xl border border-slate-200 object-contain cursor-zoom-in"></td>
-                            <td class="py-3.5 px-4"><span class="inline-block text-[11px] font-medium px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200 mb-1">Camera Wi-Fi</span><div class="font-semibold text-slate-900">Camera Wi-Fi Ngoài Trời Imou Bullet 2C (IPC-F22P)</div></td>
-                            <td class="py-3.5 px-4 text-slate-600">Chống nước & bụi chuẩn IP67 lắp ngoài trời, độ phân giải 2.0MP Full HD, tích hợp Micro thu âm, hồng ngoại ban đêm 30m.</td>
-                            <td class="py-3.5 px-4 text-right font-bold text-red-600 text-base whitespace-nowrap bg-slate-50/50">680.000 đ</td>
-                            <td class="py-3.5 px-4 text-center whitespace-nowrap"><a href="https://zalo.me/0901234567" target="_blank" class="inline-block bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium px-3.5 py-2 rounded-xl">Tư vấn / Đặt</a></td>
-                        </tr>
-
-                        <tr class="prod-row hover:bg-blue-50/40 divide-x divide-slate-200" data-cat="wifi">
-                            <td class="py-3.5 px-4 text-center font-medium text-slate-500">4</td>
-                            <td class="py-3.5 px-4"><img src="https://placehold.co/300x300/eff6ff/1d4ed8?text=Cruiser+2" onclick="window.open(this.src)" class="w-16 h-16 mx-auto rounded-xl border border-slate-200 object-contain cursor-zoom-in"></td>
-                            <td class="py-3.5 px-4"><span class="inline-block text-[11px] font-medium px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200 mb-1">Camera Wi-Fi</span><div class="font-semibold text-slate-900">Camera Ngoài Trời Xoay 360° Imou Cruiser 2 (3MP)</div></td>
-                            <td class="py-3.5 px-4 text-slate-600">Có màu ban đêm (Full Color), xoay 360° ngoài trời chuẩn IP66, đàm thoại 2 chiều, đèn chớp và còi hú đuổi trộm cực mạnh.</td>
-                            <td class="py-3.5 px-4 text-right font-bold text-red-600 text-base whitespace-nowrap bg-slate-50/50">950.000 đ</td>
-                            <td class="py-3.5 px-4 text-center whitespace-nowrap"><a href="https://zalo.me/0901234567" target="_blank" class="inline-block bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium px-3.5 py-2 rounded-xl">Tư vấn / Đặt</a></td>
-                        </tr>
-
-                        <!-- NHÓM 2: TRỌN BỘ ĐẦU THU -->
-                        <tr class="group-header bg-indigo-900/5 border-t-2 border-b-2 border-indigo-200" data-cat="dauthu">
-                            <td colspan="6" class="py-2.5 px-4 font-bold text-indigo-900 text-xs sm:text-sm">🟣 NHÓM 2: TRỌN BỘ CAMERA CÓ DÂY & ĐẦU THU CHUYÊN DỤNG</td>
-                        </tr>
-
-                        <tr class="prod-row hover:bg-blue-50/40 divide-x divide-slate-200" data-cat="dauthu">
-                            <td class="py-3.5 px-4 text-center font-medium text-slate-500">5</td>
-                            <td class="py-3.5 px-4"><img src="https://placehold.co/300x300/eef2ff/4338ca?text=Bo+4+Cam" onclick="window.open(this.src)" class="w-16 h-16 mx-auto rounded-xl border border-slate-200 object-contain cursor-zoom-in"></td>
-                            <td class="py-3.5 px-4"><span class="inline-block text-[11px] font-medium px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200 mb-1">Trọn bộ đầu thu</span><div class="font-semibold text-slate-900">Trọn Bộ 4 Camera Có Dây Dahua / Hikvision 2.0MP</div></td>
-                            <td class="py-3.5 px-4 text-slate-600">Bao gồm: 4 mắt camera thân/dome 1080P, 1 đầu ghi hình 4 kênh, ổ cứng chuyên dụng 500GB lưu trữ 15-20 ngày.</td>
-                            <td class="py-3.5 px-4 text-right font-bold text-red-600 text-base whitespace-nowrap bg-slate-50/50">3.450.000 đ</td>
-                            <td class="py-3.5 px-4 text-center whitespace-nowrap"><a href="https://zalo.me/0901234567" target="_blank" class="inline-block bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium px-3.5 py-2 rounded-xl">Tư vấn / Đặt</a></td>
-                        </tr>
-
-                        <tr class="prod-row hover:bg-blue-50/40 divide-x divide-slate-200" data-cat="dauthu">
-                            <td class="py-3.5 px-4 text-center font-medium text-slate-500">6</td>
-                            <td class="py-3.5 px-4"><img src="
+                            <td class="py-3.5 px-4"><span class="inline-block text-[11px] font-medium px-2 py-0.5 rounded bg-blue-50 text-blue-700
