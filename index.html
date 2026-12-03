@@ -27,16 +27,21 @@
         function renderCategoryButtons() {
             const box = document.getElementById('catButtons');
             const catList = getCats();
-            const btns = [`<button type="button" data-cat="all" onclick="setCat('all', this)" class="cat-btn px-4 py-2 rounded-xl text-sm font-medium ${currentCat === 'all' ? 'bg-blue-700 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'} transition whitespace-nowrap">Tất cả sản phẩm</button>`];
+            const btns = [
+                `<button type="button" data-cat="all" onclick="setCat('all', this)" class="cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium ${currentCat === 'all' ? 'bg-blue-700 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'} transition whitespace-nowrap">Tất cả</button>`
+            ];
             catList.forEach(c => {
                 const active = currentCat === c.code;
-                btns.push(`<button type="button" data-cat="${c.code}" onclick="setCat('${c.code}', this)" class="cat-btn px-4 py-2 rounded-xl text-sm font-medium ${active ? 'bg-blue-700 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'} transition whitespace-nowrap">${c.label}</button>`);
+                btns.push(
+                    `<button type="button" data-cat="${c.code}" onclick="setCat('${c.code}', this)" class="cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium ${active ? 'bg-blue-700 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'} transition whitespace-nowrap">${c.label}</button>`
+                );
             });
             box.innerHTML = btns.join('');
         }
 
-        function renderTable() {
+        function renderProducts() {
             const tbody = document.getElementById('productBody');
+            const mobileList = document.getElementById('mobileProductList');
             const key = (document.getElementById('searchBox')?.value || '').toLowerCase().trim();
             const catList = getCats();
 
@@ -47,86 +52,144 @@
                 labels[c.code] = c.label;
             });
 
+            const phoneRaw = (typeof SHOP_INFO !== 'undefined' && SHOP_INFO.phoneRaw) ? SHOP_INFO.phoneRaw : '0901234567';
+
             const list = (typeof PRODUCTS !== 'undefined' ? PRODUCTS : []).filter(p => {
                 const matchCat = currentCat === 'all' || p.cat === currentCat;
                 const matchKey = !key || p.name.toLowerCase().includes(key) || (p.desc || '').toLowerCase().includes(key);
                 return matchCat && matchKey;
             });
 
-            let html = '';
+            if (!list.length) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-10 text-center text-slate-500">Không có sản phẩm phù hợp.</td></tr>`;
+                mobileList.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-slate-500 text-sm">Không có sản phẩm phù hợp.</div>`;
+                return;
+            }
+
+            let tableHtml = '';
+            let mobileHtml = '';
             let lastCat = '';
+
             list.forEach((p, idx) => {
-                if (currentCat === 'all' && !key && p.cat !== lastCat) {
-                    html += `<tr class="bg-blue-900/5 border-t-2 border-b-2 border-blue-200"><td colspan="6" class="py-2.5 px-4 font-bold text-blue-900 text-xs sm:text-sm">${groups[p.cat] || p.cat}</td></tr>`;
+                const showGroupHeader = currentCat === 'all' && !key && p.cat !== lastCat;
+                if (showGroupHeader) {
+                    const groupTitle = groups[p.cat] || p.cat;
+                    tableHtml += `<tr class="bg-blue-900/5 border-t-2 border-b-2 border-blue-200"><td colspan="6" class="py-2.5 px-4 font-bold text-blue-900 text-xs sm:text-sm">${groupTitle}</td></tr>`;
+                    mobileHtml += `<div class="pt-2 pb-1 px-1 font-bold text-blue-900 text-xs uppercase tracking-wide">${groupTitle}</div>`;
                     lastCat = p.cat;
                 }
+
                 const tag = labels[p.cat] || p.cat;
                 const zaloMsg = encodeURIComponent(`Chào shop, mình muốn tư vấn: ${p.name} (${p.price})`);
-                const zaloUrl = `https://zalo.me/${SHOP_INFO.phoneRaw}?text=${zaloMsg}`;
+                const zaloUrl = `https://zalo.me/${phoneRaw}?text=${zaloMsg}`;
                 const imgSrc = (p.img || '').startsWith('http') ? p.img : `./${p.img}`;
+                const fallbackImg = "https://placehold.co/300x300/f1f5f9/64748b?text=No+Image";
 
-                html += `
+                // Bảng cho màn hình lớn (md trở lên)
+                tableHtml += `
                 <tr class="hover:bg-blue-50/40 divide-x divide-slate-200">
                     <td class="py-3.5 px-4 text-center font-medium text-slate-500">${idx + 1}</td>
-                    <td class="py-3.5 px-4"><img src="${imgSrc}" onclick="window.open(this.src)" onerror="this.src='https://placehold.co/300x300/f1f5f9/64748b?text=No+Image'" class="w-16 h-16 mx-auto rounded-xl border border-slate-200 object-contain cursor-zoom-in"></td>
-                    <td class="py-3.5 px-4"><span class="inline-block text-[11px] font-medium px-2 py-0.5 rounded border bg-blue-50 text-blue-700 border-blue-200 mb-1">${tag}</span><div class="font-semibold text-slate-900">${p.name}</div></td>
+                    <td class="py-3.5 px-4">
+                        <img src="${imgSrc}" onclick="window.open(this.src)" onerror="this.src='${fallbackImg}'" class="w-16 h-16 mx-auto rounded-xl border border-slate-200 object-contain cursor-zoom-in">
+                    </td>
+                    <td class="py-3.5 px-4">
+                        <span class="inline-block text-[11px] font-medium px-2 py-0.5 rounded border bg-blue-50 text-blue-700 border-blue-200 mb-1">${tag}</span>
+                        <div class="font-semibold text-slate-900">${p.name}</div>
+                    </td>
                     <td class="py-3.5 px-4 text-slate-600">${p.desc || ''}</td>
                     <td class="py-3.5 px-4 text-right font-bold text-red-600 text-base whitespace-nowrap bg-slate-50/50">${p.price}</td>
-                    <td class="py-3.5 px-4 text-center whitespace-nowrap"><a href="${zaloUrl}" target="_blank" class="inline-block bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium px-3.5 py-2 rounded-xl">Tư vấn / Đặt</a></td>
+                    <td class="py-3.5 px-4 text-center whitespace-nowrap">
+                        <a href="${zaloUrl}" target="_blank" class="inline-block bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium px-3.5 py-2 rounded-xl">Tư vấn / Đặt</a>
+                    </td>
                 </tr>`;
+
+                // Thẻ gọn 1 màn hình cho điện thoại (dưới md)
+                mobileHtml += `
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3.5 flex gap-3 items-start">
+                    <img src="${imgSrc}" onclick="window.open(this.src)" onerror="this.src='${fallbackImg}'" class="w-20 h-20 shrink-0 rounded-xl border border-slate-200 object-contain bg-slate-50">
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                            <span class="inline-block text-[10px] font-semibold px-2 py-0.5 rounded border bg-blue-50 text-blue-700 border-blue-200 truncate">${tag}</span>
+                            <span class="text-[11px] text-slate-400 shrink-0">#${idx + 1}</span>
+                        </div>
+                        <div class="font-semibold text-slate-900 text-sm leading-snug break-words">${p.name}</div>
+                        ${p.desc ? `<p class="text-xs text-slate-500 mt-1 leading-relaxed break-words">${p.desc}</p>` : ''}
+                        <div class="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+                            <span class="font-bold text-red-600 text-base">${p.price}</span>
+                            <a href="${zaloUrl}" target="_blank" class="shrink-0 bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium px-3 py-1.5 rounded-lg">Tư vấn / Đặt</a>
+                        </div>
+                    </div>
+                </div>`;
             });
 
-            tbody.innerHTML = html || `<tr><td colspan="6" class="py-10 text-center text-slate-500">Không có sản phẩm phù hợp.</td></tr>`;
+            tbody.innerHTML = tableHtml;
+            mobileList.innerHTML = mobileHtml;
         }
 
         function setCat(cat, btn) {
             currentCat = cat;
             document.querySelectorAll('.cat-btn').forEach(b => {
-                b.className = "cat-btn px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition whitespace-nowrap";
+                b.className = "cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition whitespace-nowrap";
             });
-            btn.className = "cat-btn px-4 py-2 rounded-xl text-sm font-medium bg-blue-700 text-white shadow-sm transition whitespace-nowrap";
-            renderTable();
+            btn.className = "cat-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-blue-700 text-white shadow-sm transition whitespace-nowrap";
+            renderProducts();
         }
+
+        document.addEventListener("DOMContentLoaded", function () {
+            if (typeof SHOP_INFO !== "undefined") {
+                document.getElementById("shopTitle").textContent = SHOP_INFO.name;
+                document.getElementById("phoneBtn").textContent = `📞 ${SHOP_INFO.phoneDisplay}`;
+                document.getElementById("phoneBtn").href = `tel:${SHOP_INFO.phoneRaw}`;
+                document.getElementById("zaloBtn").href = `https://zalo.me/${SHOP_INFO.phoneRaw}`;
+                document.getElementById("updatedText").textContent = SHOP_INFO.updatedAt;
+            }
+            renderCategoryButtons();
+            renderProducts();
+        });
     </script>
 </head>
-<body class="text-slate-800 antialiased flex flex-col min-h-screen">
+<body class="text-slate-800 antialiased flex flex-col min-h-screen overflow-x-hidden">
     <header class="bg-gradient-to-r from-blue-900 via-blue-800 to-blue-900 text-white shadow-lg sticky top-0 z-30">
-        <div class="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row justify-between items-center gap-4">
-            <div class="flex items-center gap-3 text-center sm:text-left">
-                <div class="bg-blue-600 p-2.5 rounded-xl border border-blue-400/30">
-                    <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+        <div class="w-full max-w-[1600px] mx-auto px-3 sm:px-6 lg:px-8 py-3.5 sm:py-4 flex flex-col sm:flex-row justify-between items-center gap-3">
+            <div class="flex items-center gap-2.5 text-center sm:text-left w-full sm:w-auto justify-center sm:justify-start">
+                <div class="bg-blue-600 p-2 rounded-xl border border-blue-400/30 shrink-0">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
                 </div>
-                <div>
-                    <h1 id="shopTitle" class="text-xl sm:text-2xl font-bold tracking-tight">CAMERA AN NINH PRO</h1>
-                    <p class="text-blue-200 text-xs sm:text-sm">Chuyên phân phối & lắp đặt Camera chính hãng</p>
+                <div class="min-w-0">
+                    <h1 id="shopTitle" class="text-lg sm:text-2xl font-bold tracking-tight truncate">CAMERA AN NINH PRO</h1>
+                    <p class="text-blue-200 text-xs sm:text-sm truncate">Chuyên phân phối & lắp đặt Camera chính hãng</p>
                 </div>
             </div>
-            <div class="flex items-center gap-2.5 w-full sm:w-auto justify-center">
-                <a id="phoneBtn" href="tel:0901234567" class="flex-1 sm:flex-initial flex items-center justify-center gap-2 bg-white/10 hover:bg-white/20 border border-white/20 text-white px-4 py-2.5 rounded-xl text-sm font-medium">📞 0901.234.567</a>
-                <a id="zaloBtn" href="https://zalo.me/0901234567" target="_blank" class="flex-1 sm:flex-initial flex items-center justify-center gap-2 bg-blue-500 hover:bg-blue-400 text-white px-4 py-2.5 rounded-xl text-sm font-semibold shadow-md">💬 Chat Zalo</a>
+            <div class="flex items-center gap-2 w-full sm:w-auto justify-center">
+                <a id="phoneBtn" href="tel:0901234567" class="flex-1 sm:flex-initial flex items-center justify-center gap-1.5 bg-white/10 hover:bg-white/20 border border-white/20 text-white px-3 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap">📞 0901.234.567</a>
+                <a id="zaloBtn" href="https://zalo.me/0901234567" target="_blank" class="flex-1 sm:flex-initial flex items-center justify-center gap-1.5 bg-blue-500 hover:bg-blue-400 text-white px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold shadow-md whitespace-nowrap">💬 Chat Zalo</a>
             </div>
         </div>
     </header>
 
-    <main class="flex-grow w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <div class="flex flex-col md:flex-row md:items-end justify-between mb-5 gap-2">
+    <main class="flex-grow w-full max-w-[1600px] mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6">
+        <div class="flex flex-col md:flex-row md:items-end justify-between mb-4 gap-2">
             <div>
-                <h2 class="text-2xl font-bold text-slate-900">Bảng Báo Giá Sản Phẩm</h2>
-                <p class="text-sm text-slate-500 mt-1">Bấm vào hình ảnh để xem rõ. Giá có thể thay đổi theo chương trình khuyến mãi.</p>
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Bảng Báo Giá Sản Phẩm</h2>
+                <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Bấm vào hình ảnh để xem rõ. Giá có thể thay đổi theo chương trình khuyến mãi.</p>
             </div>
             <div class="inline-flex items-center text-xs font-medium text-blue-700 bg-blue-50 border border-blue-200 px-3 py-1.5 rounded-lg self-start">
                 Cập nhật mới nhất: <strong id="updatedText" class="ml-1">03/12/2026</strong>
             </div>
         </div>
 
-        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 mb-5 flex flex-col lg:flex-row gap-4 justify-between items-center">
-            <div id="catButtons" class="flex items-center gap-2 overflow-x-auto w-full lg:w-auto pb-1 lg:pb-0"></div>
+        <div class="bg-white p-3 sm:p-4 rounded-2xl shadow-sm border border-slate-200 mb-4 flex flex-col lg:flex-row gap-3 justify-between items-stretch lg:items-center">
+            <div id="catButtons" class="flex items-center gap-2 overflow-x-auto pb-1 lg:pb-0"></div>
             <div class="w-full lg:w-80">
-                <input type="text" id="searchBox" oninput="renderTable()" placeholder="🔍 Tìm tên camera, độ phân giải..." class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <input type="text" id="searchBox" oninput="renderProducts()" placeholder="🔍 Tìm tên camera, độ phân giải..." class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
             </div>
         </div>
 
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-300 overflow-hidden">
+        <!-- GIAO DIỆN ĐỘC LẬP CHO ĐIỆN THOẠI (KHÔNG TRÀN NGANG) -->
+        <div id="mobileProductList" class="space-y-3 md:hidden"></div>
+
+        <!-- GIAO DIỆN BẢNG CHO MÀN HÌNH LỚN -->
+        <div class="hidden md:block bg-white rounded-2xl shadow-sm border border-slate-300 overflow-hidden">
             <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse">
                     <thead>
@@ -144,19 +207,5 @@
             </div>
         </div>
     </main>
-
-    <script>
-        document.addEventListener("DOMContentLoaded", function () {
-            if (typeof SHOP_INFO !== "undefined") {
-                document.getElementById("shopTitle").textContent = SHOP_INFO.name;
-                document.getElementById("phoneBtn").textContent = `📞 ${SHOP_INFO.phoneDisplay}`;
-                document.getElementById("phoneBtn").href = `tel:${SHOP_INFO.phoneRaw}`;
-                document.getElementById("zaloBtn").href = `https://zalo.me/${SHOP_INFO.phoneRaw}`;
-                document.getElementById("updatedText").textContent = SHOP_INFO.updatedAt;
-            }
-            renderCategoryButtons();
-            renderTable();
-        });
-    </script>
 </body>
 </html>
