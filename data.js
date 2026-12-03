@@ -58,7 +58,7 @@ const PRODUCTS = [
     "cat": "wifi",
     "name": "123",
     "price": "12.321 đ",
-    "img": "123",
+    "img": "4cameradahua.jpg",
     "desc": "123"
   },
   {
@@ -66,7 +66,7 @@ const PRODUCTS = [
     "cat": "wifi",
     "name": "S31fep",
     "price": "33.333 đ",
-    "img": "s31fep.jpg",
+    "img": "4cameradahua.jpg",
     "desc": "2k nha"
   },
   {
@@ -74,7 +74,7 @@ const PRODUCTS = [
     "cat": "ocung",
     "name": "123",
     "price": "3.333 đ",
-    "img": "123",
+    "img": "4cameradahua.jpg",
     "desc": "123"
   }
 ];
