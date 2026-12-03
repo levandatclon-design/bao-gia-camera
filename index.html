@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bảng Báo Giá Thiết Bị An Ninh & Camera</title>
+    <title>Lê Mạnh Smart Home</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
@@ -61,7 +61,7 @@
                 labels[c.code] = c.label;
             });
 
-            const phoneRaw = (typeof SHOP_INFO !== 'undefined' && SHOP_INFO.phoneRaw) ? SHOP_INFO.phoneRaw : '0901234567';
+            const phoneRaw = (typeof SHOP_INFO !== 'undefined' && SHOP_INFO.phoneRaw) ? SHOP_INFO.phoneRaw : '0915308347';
             const fallbackImg = "https://placehold.co/300x300/f1f5f9/64748b?text=No+Image";
 
             const list = (typeof PRODUCTS !== 'undefined' ? PRODUCTS : []).filter(p => {
@@ -91,7 +91,7 @@
 
                 const tag = labels[p.cat] || p.cat;
                 const zaloMsg = encodeURIComponent(`Chào shop, mình muốn tư vấn: ${p.name} (${p.price})`);
-                const zaloUrl = `https://zalo.me/${phoneRaw}?text=${zaloMsg}`;
+                const zaloUrl = `https://zalo.me/0915308347?text=${zaloMsg}`;
                 const imgSrc = buildImgSrc(p.img);
 
                 tableHtml += `
