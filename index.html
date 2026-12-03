@@ -44,8 +44,8 @@
             const fallbackImg = "https://placehold.co/300x300/f1f5f9/64748b?text=No+Image";
             if (!cleanImg) return fallbackImg;
             if (cleanImg.startsWith('http')) return cleanImg;
-            if (cleanImg.startsWith('HìnhAnh/')) return `./${cleanImg}`;
-            return `./HìnhAnh/${cleanImg}`;
+            if (cleanImg.startsWith('img/')) return `./${cleanImg}`;
+            return `./img/${cleanImg}`;
         }
 
         function renderProducts() {
