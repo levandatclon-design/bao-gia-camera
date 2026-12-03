@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bảng Báo Giá Sản Phẩm</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body { background-color: #f4f6f8; color: #333; padding: 20px; }
+        .container { max-width: 1000px; margin: 0 auto; background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
+        header { text-align: center; margin-bottom: 20px; padding-bottom: 15px; border-bottom: 2px solid #eee; }
+        header h1 { color: #0066cc; font-size: 24px; margin-bottom: 5px; }
+        header p { color: #666; font-size: 14px; }
+        .search-box { margin-bottom: 20px; }
+        .search-box input { width: 100%; padding: 12px 15px; border: 1px solid #ddd; border-radius: 6px; font-size: 16px; outline: none; }
+        .search-box input:focus { border-color: #0066cc; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #eee; vertical-align: middle; }
+        th { background-color: #0066cc; color: #fff; font-weight: 600; }
+        tr:hover { background-color: #f9fbfd; }
+        .prod-img { width: 80px; height: 80px; object-fit: cover; border-radius: 6px; border: 1px solid #eee; cursor: pointer; transition: transform 0.2s; }
+        .prod-img:hover { transform: scale(1.08); }
+        .prod-name { font-weight: bold; color: #222; font-size: 16px; margin-bottom: 4px; }
+        .prod-desc { color: #666; font-size: 13px; line-height: 1.4; }
+        .prod-price { font-weight: bold; color: #d93025; font-size: 16px; white-space: nowrap; }
+        .btn-zalo { display: inline-block; background-color: #0068ff; color: #fff; text-decoration: none; padding: 8px 14px; border-radius: 5px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+        .btn-zalo:hover { background-color: #0052cc; }
+        @media (max-width: 600px) {
+            th:nth-child(1), td:nth-child(1) { width: 70px; }
+            .prod-img { width: 60px; height: 60px; }
+            th, td { padding: 8px; font-size: 14px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1 id="shop-name">BẢNG BÁO GIÁ CAMERA & THIẾT BỊ AN NINH</h1>
+        <p id="shop-sub">Cam kết hàng chính hãng - Bảo hành 24 tháng - Lắp đặt tận nơi</p>
+    </header>
+
+    <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Nhập tên sản phẩm hoặc tính năng cần tìm..." onkeyup="filterProducts()">
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Hình ảnh</th>
+                <th>Tên sản phẩm & Mô tả</th>
+                <th>Đơn giá</th>
+                <th>Liên hệ</th>
+            </tr>
+        </thead>
+        <tbody id="product-list"></tbody>
+    </table>
+</div>
+
+<script>
+    // ==========================================
+    // KHU VỰC CÀI ĐẶT THÔNG TIN & SẢN PHẨM
+    // Bạn chỉ cần sửa thông tin ở bên dưới đây
+    // ==========================================
+
+    const SHOP_CONFIG = {
+        name: "BẢNG BÁO GIÁ CAMERA IMOU CHÍNH HÃNG",
+        sub: "Giá đã bao gồm bảo hành 24 tháng - Hỗ trợ cài đặt qua điện thoại",
+        zaloPhone: "0909123456" // Thay số điện thoại Zalo của anh kia vào đây
+    };
+
+    const PRODUCTS = [
+        {
+            name: "Camera Imou Ranger 2 (A22EP) 2MP",
+            description: "Xoay 360 độ trong nhà, đàm thoại 2 chiều, phát hiện con người, theo dõi thông minh.",
+            price: "450.000đ",
+            image: "https://via.placeholder.com/150?text=Imou+A22EP"
+        },
+        {
+            name: "Camera Imou Cruiser 2 (GS7EP) 3MP",
+            description: "Ngoài trời chống nước IP66, có màu ban đêm, xoay 360 độ, còi hú báo động.",
+            price: "890.000đ",
+            image: "https://via.placeholder.com/150?text=Imou+GS7EP"
+        },
+        {
+            name: "Thẻ nhớ Dahua / Kioxia 64GB Chính Hãng",
+            description: "Chuyên dụng cho camera, lưu trữ liên tục 7-10 ngày, bảo hành 5 năm lỗi 1 đổi 1.",
+            price: "160.000đ",
+            image: "https://via.placeholder.com/150?text=The+Nho+64GB"
+        }
+    ];
+
+    // ==========================================
+    // PHẦN CODE XỬ LÝ (KHÔNG CẦN SỬA)
+    // ==========================================
+    document.getElementById("shop-name").innerText = SHOP_CONFIG.name;
+    document.getElementById("shop-sub").innerText = SHOP_CONFIG.sub;
+
+    function renderProducts(data) {
+        const tbody = document.getElementById("product-list");
+        tbody.innerHTML = "";
+        data.forEach(item => {
+            const zaloLink = `https://zalo.me/${SHOP_CONFIG.zaloPhone}`;
+            const row = `
+                <tr>
+                    <td><img src="${item.image}" alt="${item.name}" class="prod-img" onclick="window.open('${item.image}', '_blank')"></td>
+                    <td>
+                        <div class="prod-name">${item.name}</div>
+                        <div class="prod-desc">${item.description}</div>
+                    </td>
+                    <td class="prod-price">${item.price}</td>
+                    <td><a href="${zaloLink}" target="_blank" class="btn-zalo">Đặt qua Zalo</a></td>
+                </tr>
+            `;
+            tbody.innerHTML += row;
+        });
+    }
+
+    function filterProducts() {
+        const keyword = document.getElementById("searchInput").value.toLowerCase();
+        const filtered = PRODUCTS.filter(p => 
+            p.name.toLowerCase().includes(keyword) || 
+            p.description.toLowerCase().includes(keyword)
+        );
+        renderProducts(filtered);
+    }
+
+    renderProducts(PRODUCTS);
+</script>
+
+</body>
+</html>
