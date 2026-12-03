@@ -13,23 +13,43 @@
     <script>
         let currentCat = 'all';
 
+        function getCats() {
+            if (typeof CATEGORIES !== 'undefined' && Array.isArray(CATEGORIES) && CATEGORIES.length) {
+                return CATEGORIES;
+            }
+            return [
+                { code: "wifi", label: "Camera Wi-Fi", group: "🔵 NHÓM 1: CAMERA WI-FI KHÔNG DÂY" },
+                { code: "dauthu", label: "Camera Đầu Thu", group: "🟣 NHÓM 2: TRỌN BỘ CAMERA CÓ DÂY & ĐẦU THU" },
+                { code: "phukien", label: "Phụ Kiện & Thẻ Nhớ", group: "🟠 NHÓM 3: PHỤ KIỆN & THẺ NHỚ" }
+            ];
+        }
+
+        function renderCategoryButtons() {
+            const box = document.getElementById('catButtons');
+            const catList = getCats();
+            const btns = [`<button type="button" data-cat="all" onclick="setCat('all', this)" class="cat-btn px-4 py-2 rounded-xl text-sm font-medium ${currentCat === 'all' ? 'bg-blue-700 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'} transition whitespace-nowrap">Tất cả sản phẩm</button>`];
+            catList.forEach(c => {
+                const active = currentCat === c.code;
+                btns.push(`<button type="button" data-cat="${c.code}" onclick="setCat('${c.code}', this)" class="cat-btn px-4 py-2 rounded-xl text-sm font-medium ${active ? 'bg-blue-700 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'} transition whitespace-nowrap">${c.label}</button>`);
+            });
+            box.innerHTML = btns.join('');
+        }
+
         function renderTable() {
             const tbody = document.getElementById('productBody');
             const key = (document.getElementById('searchBox')?.value || '').toLowerCase().trim();
-            const groups = {
-                wifi: "🔵 NHÓM 1: CAMERA WI-FI KHÔNG DÂY",
-                dauthu: "🟣 NHÓM 2: TRỌN BỘ CAMERA CÓ DÂY & ĐẦU THU",
-                phukien: "🟠 NHÓM 3: PHỤ KIỆN & THẺ NHỚ"
-            };
-            const badges = {
-                wifi: ["Camera Wi-Fi", "bg-blue-50 text-blue-700 border-blue-200"],
-                dauthu: ["Trọn bộ đầu thu", "bg-indigo-50 text-indigo-700 border-indigo-200"],
-                phukien: ["Phụ kiện", "bg-amber-50 text-amber-700 border-amber-200"]
-            };
+            const catList = getCats();
+
+            const groups = {};
+            const labels = {};
+            catList.forEach(c => {
+                groups[c.code] = c.group || c.label;
+                labels[c.code] = c.label;
+            });
 
             const list = (typeof PRODUCTS !== 'undefined' ? PRODUCTS : []).filter(p => {
                 const matchCat = currentCat === 'all' || p.cat === currentCat;
-                const matchKey = !key || p.name.toLowerCase().includes(key) || p.desc.toLowerCase().includes(key);
+                const matchKey = !key || p.name.toLowerCase().includes(key) || (p.desc || '').toLowerCase().includes(key);
                 return matchCat && matchKey;
             });
 
@@ -40,17 +60,17 @@
                     html += `<tr class="bg-blue-900/5 border-t-2 border-b-2 border-blue-200"><td colspan="6" class="py-2.5 px-4 font-bold text-blue-900 text-xs sm:text-sm">${groups[p.cat] || p.cat}</td></tr>`;
                     lastCat = p.cat;
                 }
-                const [tag, cls] = badges[p.cat] || ["Sản phẩm", "bg-slate-100 text-slate-700 border-slate-200"];
+                const tag = labels[p.cat] || p.cat;
                 const zaloMsg = encodeURIComponent(`Chào shop, mình muốn tư vấn: ${p.name} (${p.price})`);
                 const zaloUrl = `https://zalo.me/${SHOP_INFO.phoneRaw}?text=${zaloMsg}`;
-                const imgSrc = p.img.startsWith('http') ? p.img : `./${p.img}`;
+                const imgSrc = (p.img || '').startsWith('http') ? p.img : `./${p.img}`;
 
                 html += `
                 <tr class="hover:bg-blue-50/40 divide-x divide-slate-200">
                     <td class="py-3.5 px-4 text-center font-medium text-slate-500">${idx + 1}</td>
                     <td class="py-3.5 px-4"><img src="${imgSrc}" onclick="window.open(this.src)" onerror="this.src='https://placehold.co/300x300/f1f5f9/64748b?text=No+Image'" class="w-16 h-16 mx-auto rounded-xl border border-slate-200 object-contain cursor-zoom-in"></td>
-                    <td class="py-3.5 px-4"><span class="inline-block text-[11px] font-medium px-2 py-0.5 rounded border ${cls} mb-1">${tag}</span><div class="font-semibold text-slate-900">${p.name}</div></td>
-                    <td class="py-3.5 px-4 text-slate-600">${p.desc}</td>
+                    <td class="py-3.5 px-4"><span class="inline-block text-[11px] font-medium px-2 py-0.5 rounded border bg-blue-50 text-blue-700 border-blue-200 mb-1">${tag}</span><div class="font-semibold text-slate-900">${p.name}</div></td>
+                    <td class="py-3.5 px-4 text-slate-600">${p.desc || ''}</td>
                     <td class="py-3.5 px-4 text-right font-bold text-red-600 text-base whitespace-nowrap bg-slate-50/50">${p.price}</td>
                     <td class="py-3.5 px-4 text-center whitespace-nowrap"><a href="${zaloUrl}" target="_blank" class="inline-block bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium px-3.5 py-2 rounded-xl">Tư vấn / Đặt</a></td>
                 </tr>`;
@@ -100,12 +120,7 @@
         </div>
 
         <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 mb-5 flex flex-col lg:flex-row gap-4 justify-between items-center">
-            <div class="flex items-center gap-2 overflow-x-auto w-full lg:w-auto pb-1 lg:pb-0">
-                <button type="button" onclick="setCat('all', this)" class="cat-btn px-4 py-2 rounded-xl text-sm font-medium bg-blue-700 text-white shadow-sm transition whitespace-nowrap">Tất cả sản phẩm</button>
-                <button type="button" onclick="setCat('wifi', this)" class="cat-btn px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition whitespace-nowrap">Camera Wi-Fi</button>
-                <button type="button" onclick="setCat('dauthu', this)" class="cat-btn px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition whitespace-nowrap">Camera Đầu Thu</button>
-                <button type="button" onclick="setCat('phukien', this)" class="cat-btn px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition whitespace-nowrap">Phụ Kiện & Thẻ Nhớ</button>
-            </div>
+            <div id="catButtons" class="flex items-center gap-2 overflow-x-auto w-full lg:w-auto pb-1 lg:pb-0"></div>
             <div class="w-full lg:w-80">
                 <input type="text" id="searchBox" oninput="renderTable()" placeholder="🔍 Tìm tên camera, độ phân giải..." class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
             </div>
@@ -138,6 +153,7 @@
             document.getElementById('zaloBtn').href = `https://zalo.me/${SHOP_INFO.phoneRaw}`;
             document.getElementById('updatedText').textContent = SHOP_INFO.updatedAt;
         }
+        renderCategoryButtons();
         renderTable();
     </script>
 </body>
