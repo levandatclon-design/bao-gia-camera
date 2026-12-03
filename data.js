@@ -1,7 +1,7 @@
 const SHOP_INFO = {
   "name": "CAMERA AN NINH PRO",
-  "phoneDisplay": "0901.234.567",
-  "phoneRaw": "0901234567",
+  "phoneDisplay": "0123.456.789",
+  "phoneRaw": "0123.456.789",
   "updatedAt": "3/12/2026"
 };
 
