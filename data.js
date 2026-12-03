@@ -52,29 +52,5 @@ const PRODUCTS = [
     "price": "160.000 đ",
     "img": "the64gbcusu.jpg",
     "desc": "Class 10 ghi hình liên tục 24/24, lưu trữ khoảng 7 - 10 ngày."
-  },
-  {
-    "id": 1796288850836,
-    "cat": "wifi",
-    "name": "123",
-    "price": "12.321 đ",
-    "img": "4cameradahua.jpg",
-    "desc": "123"
-  },
-  {
-    "id": 1796289374642,
-    "cat": "wifi",
-    "name": "S31fep",
-    "price": "33.333 đ",
-    "img": "4cameradahua.jpg",
-    "desc": "2k nha"
-  },
-  {
-    "id": 1796290042565,
-    "cat": "ocung",
-    "name": "123",
-    "price": "3.333 đ",
-    "img": "4cameradahua.jpg",
-    "desc": "123"
   }
 ];
