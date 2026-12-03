@@ -3,312 +3,115 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bảng Báo Giá Sản Phẩm</title>
+    <title>Bảng Báo Giá Thiết Bị An Ninh & Camera</title>
+    <!-- Tải Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tải Font chữ Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Tải thư viện Icon Lucide -->
+    <script src="https://unpkg.com/lucide@latest"></script>
     <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-        body { background-color: #eef2f5; color: #222; padding: 15px; }
-        
-        /* Mở rộng full màn hình laptop */
-        .container { 
-            width: 100%; 
-            max-width: 100%; 
-            margin: 0 auto; 
-            background: #fff; 
-            padding: 20px; 
-            border-radius: 8px; 
-            box-shadow: 0 2px 8px rgba(0,0,0,0.08); 
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
         }
-
-        header { text-align: center; margin-bottom: 20px; padding-bottom: 15px; border-bottom: 2px solid #0066cc; }
-        header h1 { color: #0066cc; font-size: 26px; margin-bottom: 6px; text-transform: uppercase; }
-        header p { color: #555; font-size: 15px; }
-
-        .search-box { margin-bottom: 15px; }
-        .search-box input { 
-            width: 100%; 
-            padding: 12px 15px; 
-            border: 1px solid #ccc; 
-            border-radius: 6px; 
-            font-size: 16px; 
-            outline: none; 
+        .table-container::-webkit-scrollbar {
+            height: 6px;
         }
-        .search-box input:focus { border-color: #0066cc; box-shadow: 0 0 0 2px rgba(0,102,204,0.15); }
-
-        /* Bảng kẻ khung ngăn cách rõ ràng như Excel */
-        .table-wrapper { width: 100%; overflow-x: auto; }
-        table { 
-            width: 100%; 
-            border-collapse: collapse; 
-            border: 1px solid #cbd5e1; 
-            background-color: #fff;
+        .table-container::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 4px;
         }
-        th, td { 
-            padding: 14px 16px; 
-            text-align: left; 
-            border: 1px solid #cbd5e1; /* Kẻ viền ngăn cách giữa tất cả các cột và hàng */
-            vertical-align: middle; 
+        .table-container::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
         }
-        th { 
-            background-color: #0066cc; 
-            color: #fff; 
-            font-weight: 600; 
-            font-size: 15px;
-            white-space: nowrap;
-        }
-        tr:nth-child(even) { background-color: #f8fafc; }
-        tr:hover { background-color: #eef6ff; }
-
-        /* Căn chỉnh tỷ lệ từng cột cho đẹp trên Laptop */
-        .col-stt { width: 50px; text-align: center; font-weight: bold; color: #555; }
-        .col-img { width: 110px; text-align: center; }
-        .col-name { width: 25%; font-weight: bold; color: #111; font-size: 16px; }
-        .col-desc { width: auto; color: #444; font-size: 14px; line-height: 1.5; }
-        .col-price { width: 150px; font-weight: bold; color: #d93025; font-size: 17px; text-align: right; white-space: nowrap; }
-        .col-action { width: 140px; text-align: center; white-space: nowrap; }
-
-        .prod-img { 
-            width: 85px; 
-            height: 85px; 
-            object-fit: cover; 
-            border-radius: 6px; 
-            border: 1px solid #ddd; 
-            cursor: pointer; 
-            transition: transform 0.2s; 
-            display: block;
-            margin: 0 auto;
-        }
-        .prod-img:hover { transform: scale(1.1); }
-
-        .btn-zalo { 
-            display: inline-block; 
-            background-color: #0068ff; 
-            color: #fff; 
-            text-decoration: none; 
-            padding: 9px 16px; 
-            border-radius: 5px; 
-            font-size: 14px; 
-            font-weight: 600; 
-        }
-        .btn-zalo:hover { background-color: #0052cc; }
-
-        /* Tối ưu lại khi mở trên điện thoại màn hình nhỏ */
-        @media (max-width: 768px) {
-            body { padding: 8px; }
-            .container { padding: 12px; }
-            header h1 { font-size: 20px; }
-            th, td { padding: 10px 8px; font-size: 13px; }
-            .col-stt { display: none; } /* Ẩn cột STT trên điện thoại cho gọn */
-            .prod-img { width: 60px; height: 60px; }
-            .col-name { font-size: 14px; min-width: 130px; }
-            .col-desc { min-width: 180px; }
-            .col-price { font-size: 14px; }
+        .table-container::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
         }
     </style>
 </head>
-<body>
+<body class="text-slate-800 antialiased flex flex-col min-h-screen">
 
-<div class="container">
-    <header>
-        <h1 id="shop-name">BẢNG BÁO GIÁ CAMERA & THIẾT BỊ AN NINH</h1>
-        <p id="shop-sub">Cam kết hàng chính hãng - Bảo hành 24 tháng - Lắp đặt tận nơi</p>
+    <!-- ===================================================================== -->
+    <!-- KHU VỰC 1: HEADER (THÔNG TIN CỬA HÀNG & LIÊN HỆ)                      -->
+    <!-- ===================================================================== -->
+    <header class="bg-gradient-to-r from-blue-900 via-blue-800 to-blue-900 text-white shadow-lg sticky top-0 z-30">
+        <div class="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex flex-col sm:flex-row justify-between items-center gap-4">
+                <div class="flex items-center gap-3 text-center sm:text-left">
+                    <div class="bg-blue-600 p-2.5 rounded-xl shadow-inner border border-blue-400/30">
+                        <i data-lucide="cctv" class="w-7 h-7 text-white"></i>
+                    </div>
+                    <div>
+                        <h1 id="shop-name" class="text-xl sm:text-2xl font-bold tracking-tight">CAMERA AN NINH PRO</h1>
+                        <p class="text-blue-200 text-xs sm:text-sm">Chuyên phân phối & lắp đặt Camera chính hãng</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2.5 w-full sm:w-auto justify-center">
+                    <a id="header-phone-link" href="tel:0901234567" class="flex-1 sm:flex-initial flex items-center justify-center gap-2 bg-white/10 hover:bg-white/20 border border-white/20 text-white px-4 py-2.5 rounded-xl text-sm font-medium transition duration-200">
+                        <i data-lucide="phone-call" class="w-4 h-4 text-emerald-400"></i>
+                        <span id="header-phone-text">0901.234.567</span>
+                    </a>
+                    <a id="header-zalo-link" href="https://zalo.me/0901234567" target="_blank" class="flex-1 sm:flex-initial flex items-center justify-center gap-2 bg-blue-500 hover:bg-blue-400 text-white px-4 py-2.5 rounded-xl text-sm font-semibold shadow-md transition duration-200">
+                        <i data-lucide="message-circle" class="w-4 h-4"></i>
+                        <span>Chat Zalo</span>
+                    </a>
+                </div>
+            </div>
+        </div>
     </header>
 
-    <div class="search-box">
-        <input type="text" id="searchInput" placeholder="Nhập mã sản phẩm, tên camera hoặc tính năng cần tìm..." onkeyup="filterProducts()">
-    </div>
-
-    <div class="table-wrapper">
-        <table>
-            <thead>
-                <tr>
-                    <th class="col-stt">STT</th>
-                    <th class="col-img">Hình ảnh</th>
-                    <th class="col-name">Tên sản phẩm</th>
-                    <th class="col-desc">Mô tả & Thông số kỹ thuật</th>
-                    <th class="col-price">Đơn giá</th>
-                    <th class="col-action">Đặt hàng</th>
-                </tr>
-            </thead>
-            <tbody id="product-list"></tbody>
-        </table>
-    </div>
-</div>
-
-<script>
-    // ==========================================
-    // KHU VỰC CÀI ĐẶT THÔNG TIN & SẢN PHẨM
-    // ==========================================
-
-    const SHOP_CONFIG = {
-        name: "BẢNG BÁO GIÁ CAMERA IMOU CHÍNH HÃNG",
-        sub: "Giá đã bao gồm bảo hành 24 tháng - Hỗ trợ cài đặt qua điện thoại",
-        zaloPhone: "0909123456" // Thay số Zalo của anh kia vào đây
-    };
-
-    const PRODUCTS = [
-        {
-            name: "Camera Imou Ranger 2 (A22EP) 2MP",
-            description: "Độ phân giải Full HD 1080P, xoay 360 độ trong nhà, đàm thoại 2 chiều, phát hiện con người, theo dõi thông minh.",
-            price: "450.000đ",
-            image: "https://via.placeholder.com/150?text=Imou+A22EP"
-        },
-        {
-            name: "Camera Imou Cruiser 2 (GS7EP) 3MP",
-            description: "Lắp ngoài trời chuẩn chống nước IP66, có màu ban đêm, xoay 360 độ, tích hợp đèn chớp và còi hú báo động.",
-            price: "890.000đ",
-            image: "https://via.placeholder.com/150?text=Imou+GS7EP"
-        },
-        {
-            name: "Thẻ nhớ Dahua / Kioxia 64GB Chính Hãng",
-            description: "Thẻ chuyên dụng tốc độ cao cho camera, lưu trữ liên tục 7-10 ngày, bảo hành 5 năm lỗi 1 đổi 1.",
-            price: "160.000đ",
-            image: "https://via.placeholder.com/150?text=The+Nho+64GB"
-        }
-    ];
-
-    // ==========================================
-    // PHẦN CODE XỬ LÝ (KHÔNG CẦN SỬA)
-    // ==========================================
-    document.getElementById("shop-name").innerText = SHOP_CONFIG.name;
-    document.getElementById("shop-sub").innerText = SHOP_CONFIG.sub;
-
-    function renderProducts(data) {
-        const tbody = document.getElementById("product-list");
-        tbody.innerHTML = "";
-        data.forEach((item, index) => {
-            const zaloLink = `https://zalo.me/${SHOP_CONFIG.zaloPhone}`;
-            const row = `
-                <tr>
-                    <td class="col-stt">${index + 1}</td>
-                    <td class="col-img"><img src="${item.image}" alt="${item.name}" class="prod-img" onclick="window.open('${item.image}', '_blank')"></td>
-                    <td class="col-name">${item.name}</td>
-                    <td class="col-desc">${item.description}</td>
-                    <td class="col-price">${item.price}</td>
-                    <td class="col-action"><a href="${zaloLink}" target="_blank" class="btn-zalo">Đặt qua Zalo</a></td>
-                </tr>
-            `;
-            tbody.innerHTML += row;
-        });
-    }
-
-    function filterProducts() {
-        const keyword = document.getElementById("searchInput").value.toLowerCase();
-        const filtered = PRODUCTS.filter(p => 
-            p.name.toLowerCase().includes(keyword) || 
-            p.description.toLowerCase().includes(keyword)
-        );
-        renderProducts(filtered);
-    }
-
-    renderProducts(PRODUCTS);
-</script>
-
-</body>
-</html><!DOCTYPE html>
-<html lang="vi">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bảng Báo Giá Sản Phẩm</title>
-    <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-        body { background-color: #eef2f5; color: #222; padding: 15px; }
+    <!-- ===================================================================== -->
+    <!-- KHU VỰC 2: NỘI DUNG CHÍNH (TÌM KIẾM, LỌC & BẢNG BÁO GIÁ)              -->
+    <!-- ===================================================================== -->
+    <main class="flex-grow w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-6">
         
-        /* Mở rộng full màn hình laptop */
-        .container { 
-            width: 100%; 
-            max-width: 100%; 
-            margin: 0 auto; 
-            background: #fff; 
-            padding: 20px; 
-            border-radius: 8px; 
-            box-shadow: 0 2px 8px rgba(0,0,0,0.08); 
-        }
+        <!-- Tiêu đề bảng báo giá & Ngày cập nhật -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between mb-5 gap-2">
+            <div>
+                <h2 class="text-2xl font-bold text-slate-900">Bảng Báo Giá Sản Phẩm</h2>
+                <p class="text-sm text-slate-500 mt-1">Bấm vào hình ảnh để phóng to chi tiết. Giá có thể thay đổi theo chương trình khuyến mãi.</p>
+            </div>
+            <div class="inline-flex items-center gap-1.5 text-xs font-medium text-blue-700 bg-blue-50 border border-blue-200 px-3 py-1.5 rounded-lg self-start md:self-auto">
+                <i data-lucide="calendar-check" class="w-4 h-4"></i>
+                <span>Cập nhật mới nhất: <strong id="update-date">03/12/2026</strong></span>
+            </div>
+        </div>
 
-        header { text-align: center; margin-bottom: 20px; padding-bottom: 15px; border-bottom: 2px solid #0066cc; }
-        header h1 { color: #0066cc; font-size: 26px; margin-bottom: 6px; text-transform: uppercase; }
-        header p { color: #555; font-size: 15px; }
+        <!-- Thanh công cụ: Tìm kiếm & Lọc danh mục -->
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 mb-5 flex flex-col lg:flex-row gap-4 justify-between items-center">
+            <div id="category-filters" class="flex items-center gap-2 overflow-x-auto w-full lg:w-auto pb-1 lg:pb-0">
+                <button data-category="all" class="filter-btn active px-4 py-2 rounded-xl text-sm font-medium transition whitespace-nowrap bg-blue-700 text-white shadow-sm">
+                    Tất cả sản phẩm
+                </button>
+                <button data-category="wifi" class="filter-btn px-4 py-2 rounded-xl text-sm font-medium transition whitespace-nowrap bg-slate-100 text-slate-600 hover:bg-slate-200">
+                    Camera Wi-Fi
+                </button>
+                <button data-category="dauthu" class="filter-btn px-4 py-2 rounded-xl text-sm font-medium transition whitespace-nowrap bg-slate-100 text-slate-600 hover:bg-slate-200">
+                    Camera Đầu Thu
+                </button>
+                <button data-category="phukien" class="filter-btn px-4 py-2 rounded-xl text-sm font-medium transition whitespace-nowrap bg-slate-100 text-slate-600 hover:bg-slate-200">
+                    Phụ Kiện & Thẻ Nhớ
+                </button>
+            </div>
 
-        .search-box { margin-bottom: 15px; }
-        .search-box input { 
-            width: 100%; 
-            padding: 12px 15px; 
-            border: 1px solid #ccc; 
-            border-radius: 6px; 
-            font-size: 16px; 
-            outline: none; 
-        }
-        .search-box input:focus { border-color: #0066cc; box-shadow: 0 0 0 2px rgba(0,102,204,0.15); }
+            <div class="relative w-full lg:w-80">
+                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400"></i>
+                </div>
+                <input type="text" id="search-input" placeholder="Tìm tên camera, độ phân giải..." 
+                    class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition">
+                <button id="clear-search" class="hidden absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600">
+                    <i data-lucide="x-circle" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
 
-        /* Bảng kẻ khung ngăn cách rõ ràng như Excel */
-        .table-wrapper { width: 100%; overflow-x: auto; }
-        table { 
-            width: 100%; 
-            border-collapse: collapse; 
-            border: 1px solid #cbd5e1; 
-            background-color: #fff;
-        }
-        th, td { 
-            padding: 14px 16px; 
-            text-align: left; 
-            border: 1px solid #cbd5e1; /* Kẻ viền ngăn cách giữa tất cả các cột và hàng */
-            vertical-align: middle; 
-        }
-        th { 
-            background-color: #0066cc; 
-            color: #fff; 
-            font-weight: 600; 
-            font-size: 15px;
-            white-space: nowrap;
-        }
-        tr:nth-child(even) { background-color: #f8fafc; }
-        tr:hover { background-color: #eef6ff; }
-
-        /* Căn chỉnh tỷ lệ từng cột cho đẹp trên Laptop */
-        .col-stt { width: 50px; text-align: center; font-weight: bold; color: #555; }
-        .col-img { width: 110px; text-align: center; }
-        .col-name { width: 25%; font-weight: bold; color: #111; font-size: 16px; }
-        .col-desc { width: auto; color: #444; font-size: 14px; line-height: 1.5; }
-        .col-price { width: 150px; font-weight: bold; color: #d93025; font-size: 17px; text-align: right; white-space: nowrap; }
-        .col-action { width: 140px; text-align: center; white-space: nowrap; }
-
-        .prod-img { 
-            width: 85px; 
-            height: 85px; 
-            object-fit: cover; 
-            border-radius: 6px; 
-            border: 1px solid #ddd; 
-            cursor: pointer; 
-            transition: transform 0.2s; 
-            display: block;
-            margin: 0 auto;
-        }
-        .prod-img:hover { transform: scale(1.1); }
-
-        .btn-zalo { 
-            display: inline-block; 
-            background-color: #0068ff; 
-            color: #fff; 
-            text-decoration: none; 
-            padding: 9px 16px; 
-            border-radius: 5px; 
-            font-size: 14px; 
-            font-weight: 600; 
-        }
-        .btn-zalo:hover { background-color: #0052cc; }
-
-        /* Tối ưu lại khi mở trên điện thoại màn hình nhỏ */
-        @media (max-width: 768px) {
-            body { padding: 8px; }
-            .container { padding: 12px; }
-            header h1 { font-size: 20px; }
-            th, td { padding: 10px 8px; font-size: 13px; }
-            .col-stt { display: none; } /* Ẩn cột STT trên điện thoại cho gọn */
-            .prod-img { width: 60px; height: 60px; }
-            .col-name { font-size: 14px; min-width: 130px; }
-            .col-desc { min-width: 180px; }
-            .col-price { font-size: 14px; }
-        }
-    </style>
-</head>
-</html>
+        <!-- Bảng Báo Giá (Có kẻ viền phân cách từng ô & vạch phân nhóm loại sản phẩm) -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-300 overflow-hidden">
+            <div class="table-container overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg
