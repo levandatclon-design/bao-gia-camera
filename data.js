@@ -5,6 +5,29 @@ const SHOP_INFO = {
   "updatedAt": "3/12/2026"
 };
 
+const CATEGORIES = [
+  {
+    "code": "wifi",
+    "label": "Camera Wi-Fi",
+    "group": "🔵 NHÓM 1: CAMERA WI-FI KHÔNG DÂY"
+  },
+  {
+    "code": "dauthu",
+    "label": "Camera Đầu Thu",
+    "group": "🟣 NHÓM 2: TRỌN BỘ CAMERA CÓ DÂY & ĐẦU THU"
+  },
+  {
+    "code": "phukien",
+    "label": "Phụ Kiện & Thẻ Nhớ",
+    "group": "🟠 NHÓM 3: PHỤ KIỆN & THẺ NHỚ"
+  },
+  {
+    "code": "ocung",
+    "label": "Ổ Cứng",
+    "group": "NHÓM: Ổ CỨNG"
+  }
+];
+
 const PRODUCTS = [
   {
     "id": 1,
@@ -34,8 +57,16 @@ const PRODUCTS = [
     "id": 1796288850836,
     "cat": "wifi",
     "name": "123",
-    "price": "12321",
+    "price": "12.321 đ",
     "img": "123",
     "desc": "123"
+  },
+  {
+    "id": 1796289374642,
+    "cat": "wifi",
+    "name": "S31fep",
+    "price": "33.333 đ",
+    "img": "s31fep.jpg",
+    "desc": "2k nha"
   }
 ];
