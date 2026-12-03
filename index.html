@@ -82,7 +82,14 @@
                 const tag = labels[p.cat] || p.cat;
                 const zaloMsg = encodeURIComponent(`Chào shop, mình muốn tư vấn: ${p.name} (${p.price})`);
                 const zaloUrl = `https://zalo.me/${phoneRaw}?text=${zaloMsg}`;
-                const imgSrc = (p.img || '').startsWith('http') ? p.img : `./${p.img}`;
+                const cleanImg = (p.img || '').trim();
+                const imgSrc = !cleanImg
+                ? ''
+                : cleanImg.startsWith('http')
+                 ? cleanImg
+                    : cleanImg.startsWith('HìnhAnh/')
+                  ? `./${cleanImg}`
+                    : `./HìnhAnh/${cleanImg}`;
                 const fallbackImg = "https://placehold.co/300x300/f1f5f9/64748b?text=No+Image";
 
                 // Bảng cho màn hình lớn (md trở lên)
