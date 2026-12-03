@@ -39,6 +39,15 @@
             box.innerHTML = btns.join('');
         }
 
+        function buildImgSrc(rawImg) {
+            const cleanImg = (rawImg || '').trim();
+            const fallbackImg = "https://placehold.co/300x300/f1f5f9/64748b?text=No+Image";
+            if (!cleanImg) return fallbackImg;
+            if (cleanImg.startsWith('http')) return cleanImg;
+            if (cleanImg.startsWith('HìnhAnh/')) return `./${cleanImg}`;
+            return `./HìnhAnh/${cleanImg}`;
+        }
+
         function renderProducts() {
             const tbody = document.getElementById('productBody');
             const mobileList = document.getElementById('mobileProductList');
@@ -53,10 +62,11 @@
             });
 
             const phoneRaw = (typeof SHOP_INFO !== 'undefined' && SHOP_INFO.phoneRaw) ? SHOP_INFO.phoneRaw : '0901234567';
+            const fallbackImg = "https://placehold.co/300x300/f1f5f9/64748b?text=No+Image";
 
             const list = (typeof PRODUCTS !== 'undefined' ? PRODUCTS : []).filter(p => {
                 const matchCat = currentCat === 'all' || p.cat === currentCat;
-                const matchKey = !key || p.name.toLowerCase().includes(key) || (p.desc || '').toLowerCase().includes(key);
+                const matchKey = !key || (p.name || '').toLowerCase().includes(key) || (p.desc || '').toLowerCase().includes(key);
                 return matchCat && matchKey;
             });
 
@@ -82,22 +92,13 @@
                 const tag = labels[p.cat] || p.cat;
                 const zaloMsg = encodeURIComponent(`Chào shop, mình muốn tư vấn: ${p.name} (${p.price})`);
                 const zaloUrl = `https://zalo.me/${phoneRaw}?text=${zaloMsg}`;
-                const cleanImg = (p.img || '').trim();
-                const imgSrc = !cleanImg
-                ? ''
-                : cleanImg.startsWith('http')
-                 ? cleanImg
-                    : cleanImg.startsWith('HìnhAnh/')
-                  ? `./${cleanImg}`
-                    : `./HìnhAnh/${cleanImg}`;
-                const fallbackImg = "https://placehold.co/300x300/f1f5f9/64748b?text=No+Image";
+                const imgSrc = buildImgSrc(p.img);
 
-                // Bảng cho màn hình lớn (md trở lên)
                 tableHtml += `
                 <tr class="hover:bg-blue-50/40 divide-x divide-slate-200">
                     <td class="py-3.5 px-4 text-center font-medium text-slate-500">${idx + 1}</td>
                     <td class="py-3.5 px-4">
-                        <img src="${imgSrc}" onclick="window.open(this.src)" onerror="this.src='${fallbackImg}'" class="w-16 h-16 mx-auto rounded-xl border border-slate-200 object-contain cursor-zoom-in">
+                        <img src="${imgSrc}" onclick="window.open(this.src)" onerror="this.onerror=null;this.src='${fallbackImg}'" class="w-16 h-16 mx-auto rounded-xl border border-slate-200 object-contain cursor-zoom-in">
                     </td>
                     <td class="py-3.5 px-4">
                         <span class="inline-block text-[11px] font-medium px-2 py-0.5 rounded border bg-blue-50 text-blue-700 border-blue-200 mb-1">${tag}</span>
@@ -110,10 +111,9 @@
                     </td>
                 </tr>`;
 
-                // Thẻ gọn 1 màn hình cho điện thoại (dưới md)
                 mobileHtml += `
                 <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3.5 flex gap-3 items-start">
-                    <img src="${imgSrc}" onclick="window.open(this.src)" onerror="this.src='${fallbackImg}'" class="w-20 h-20 shrink-0 rounded-xl border border-slate-200 object-contain bg-slate-50">
+                    <img src="${imgSrc}" onclick="window.open(this.src)" onerror="this.onerror=null;this.src='${fallbackImg}'" class="w-20 h-20 shrink-0 rounded-xl border border-slate-200 object-contain bg-slate-50">
                     <div class="min-w-0 flex-1">
                         <div class="flex items-center justify-between gap-2 mb-1">
                             <span class="inline-block text-[10px] font-semibold px-2 py-0.5 rounded border bg-blue-50 text-blue-700 border-blue-200 truncate">${tag}</span>
@@ -192,10 +192,8 @@
             </div>
         </div>
 
-        <!-- GIAO DIỆN ĐỘC LẬP CHO ĐIỆN THOẠI (KHÔNG TRÀN NGANG) -->
         <div id="mobileProductList" class="space-y-3 md:hidden"></div>
 
-        <!-- GIAO DIỆN BẢNG CHO MÀN HÌNH LỚN -->
         <div class="hidden md:block bg-white rounded-2xl shadow-sm border border-slate-300 overflow-hidden">
             <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse">
