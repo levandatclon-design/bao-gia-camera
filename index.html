@@ -146,15 +146,17 @@
     </main>
 
     <script>
-        if (typeof SHOP_INFO !== 'undefined') {
-            document.getElementById('shopTitle').textContent = SHOP_INFO.name;
-            document.getElementById('phoneBtn').textContent = `📞 ${SHOP_INFO.phoneDisplay}`;
-            document.getElementById('phoneBtn').href = `tel:${SHOP_INFO.phoneRaw}`;
-            document.getElementById('zaloBtn').href = `https://zalo.me/${SHOP_INFO.phoneRaw}`;
-            document.getElementById('updatedText').textContent = SHOP_INFO.updatedAt;
-        }
-        renderCategoryButtons();
-        renderTable();
+        document.addEventListener("DOMContentLoaded", function () {
+            if (typeof SHOP_INFO !== "undefined") {
+                document.getElementById("shopTitle").textContent = SHOP_INFO.name;
+                document.getElementById("phoneBtn").textContent = `📞 ${SHOP_INFO.phoneDisplay}`;
+                document.getElementById("phoneBtn").href = `tel:${SHOP_INFO.phoneRaw}`;
+                document.getElementById("zaloBtn").href = `https://zalo.me/${SHOP_INFO.phoneRaw}`;
+                document.getElementById("updatedText").textContent = SHOP_INFO.updatedAt;
+            }
+            renderCategoryButtons();
+            renderTable();
+        });
     </script>
 </body>
 </html>
